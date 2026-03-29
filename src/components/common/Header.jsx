@@ -156,15 +156,14 @@ const Header = () => {
           aria-modal="true"
           aria-label="Site navigation"
         >
-          <button
-            type="button"
+          <div
             className="absolute inset-0 bg-black/55 backdrop-blur-sm"
             onClick={() => setIsMobileOpen(false)}
-            aria-label="Close menu"
+            aria-hidden="true"
           />
 
           <nav
-            className="absolute left-3 right-3 top-[calc(4rem+env(safe-area-inset-top))] max-h-[min(78dvh,calc(100dvh-5.5rem))] overflow-y-auto overscroll-contain rounded-2xl border border-white/15 bg-stone-950/98 p-4 shadow-2xl sm:left-4 sm:right-4"
+            className="absolute left-3 right-3 top-[calc(4rem+env(safe-area-inset-top))] z-10 max-h-[min(78dvh,calc(100dvh-5.5rem))] overflow-y-auto overscroll-contain rounded-2xl border border-white/15 bg-stone-950/98 p-4 shadow-2xl sm:left-4 sm:right-4"
             style={{ WebkitOverflowScrolling: "touch" }}
           >
             <p className="mb-3 border-b border-white/10 pb-3 text-xs font-medium uppercase tracking-widest text-orange-300/90">
