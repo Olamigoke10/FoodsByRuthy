@@ -1,238 +1,207 @@
-import { ChevronDown, Menu, X } from "lucide-react";
+import { Menu, X } from "lucide-react";
 import logo from "../../assets/imgs/resturantLogo.png";
-import React, { useState, useEffect } from "react";
-import { Link, NavLink, useLocation } from "react-router-dom";
+import React, { useState, useEffect, useRef } from "react";
+import { NavLink, useLocation } from "react-router-dom";
 
-// Custom hook to detect scroll direction
+const NAV_LINKS = [
+  { to: "/", label: "Home" },
+  { to: "/menu", label: "Menu" },
+  { to: "/about", label: "About" },
+  { to: "/gallery", label: "Gallery" },
+  { to: "/contact", label: "Contact" },
+];
+
 const useScrollDirection = () => {
-  const [scrollDirection, setScrollDirection] = useState('up');
-  const [prevScrollY, setPrevScrollY] = useState(0);
+  const [scrollDirection, setScrollDirection] = useState("up");
+  const prevScrollY = useRef(0);
 
   useEffect(() => {
     const handleScroll = () => {
       const currentScrollY = window.scrollY;
-      
-      if (currentScrollY > prevScrollY && currentScrollY > 50) {
-        setScrollDirection('down');
+      if (currentScrollY > prevScrollY.current && currentScrollY > 50) {
+        setScrollDirection("down");
       } else {
-        setScrollDirection('up');
+        setScrollDirection("up");
       }
-      
-      setPrevScrollY(currentScrollY);
+      prevScrollY.current = currentScrollY;
     };
 
-    window.addEventListener('scroll', handleScroll, { passive: true });
-    return () => window.removeEventListener('scroll', handleScroll);
-  }, [prevScrollY]);
+    window.addEventListener("scroll", handleScroll, { passive: true });
+    return () => window.removeEventListener("scroll", handleScroll);
+  }, []);
 
   return scrollDirection;
 };
 
 const Header = () => {
-  const [isOpen, setIsOpen] = useState(false);
   const [isMobileOpen, setIsMobileOpen] = useState(false);
-  const [isMobileDropdown, setIsMobileDropdown] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
-  const location = useLocation();
   const scrollDirection = useScrollDirection();
+  const location = useLocation();
+  const isHome = location.pathname === "/";
 
-  // Check if a path is active
-  const isActive = (path) => {
-    return location.pathname === path;
-  };
+  useEffect(() => {
+    setIsMobileOpen(false);
+  }, [location.pathname]);
 
-  // Handle scroll to determine if we should show background
+  useEffect(() => {
+    if (isMobileOpen) {
+      document.body.style.overflow = "hidden";
+    } else {
+      document.body.style.overflow = "";
+    }
+    return () => {
+      document.body.style.overflow = "";
+    };
+  }, [isMobileOpen]);
+
+  useEffect(() => {
+    const onKey = (e) => {
+      if (e.key === "Escape") setIsMobileOpen(false);
+    };
+    if (isMobileOpen) window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [isMobileOpen]);
+
   useEffect(() => {
     const handleScroll = () => {
-      const scrollTop = window.scrollY;
-      setIsScrolled(scrollTop > 50);
+      setIsScrolled(window.scrollY > 24);
     };
-
-    window.addEventListener('scroll', handleScroll);
-    return () => window.removeEventListener('scroll', handleScroll);
+    handleScroll();
+    window.addEventListener("scroll", handleScroll, { passive: true });
+    return () => window.removeEventListener("scroll", handleScroll);
   }, []);
 
+  const showSolidBar =
+    isMobileOpen || !isHome || isScrolled || scrollDirection === "down";
+
+  const barSurface = showSolidBar
+    ? "bg-stone-950/92 backdrop-blur-xl border-b border-white/10 shadow-[0_4px_24px_rgba(0,0,0,0.25)]"
+    : "bg-gradient-to-b from-black/50 to-transparent backdrop-blur-[2px]";
+
+  const linkBase =
+    "relative rounded-full px-3 py-2 text-sm font-medium transition-colors duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-orange-400/80 focus-visible:ring-offset-2 focus-visible:ring-offset-stone-950";
+
   return (
-    <header className={`
-      w-full fixed top-0 z-50 transition-all duration-300 ease-in-out
-      ${scrollDirection === 'down' && isScrolled 
-        ? 'bg-gray-900/95 backdrop-blur-md shadow-lg' 
-        : 'bg-transparent backdrop-blur-md'
-      }
-    `}>
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex items-center justify-between h-20">
-          {/* Logo */}
-          <div className="flex-shrink-0">
-            <NavLink to="/" className="flex items-center">
-              <img src={logo} alt="Restaurant Logo" className="h-12 w-auto" />
-              <span className="text-white font-semibold ml-2 drop-shadow-md">FoodsByRuthy</span>
-            </NavLink>
-          </div>
-
-          {/* Mobile toggle */}
-          <div className="md:hidden flex items-center">
-            <button 
-              onClick={() => setIsMobileOpen(!isMobileOpen)}
-              className="inline-flex items-center justify-center p-2 rounded-md text-white hover:text-orange-300 hover:bg-white/20 focus:outline-none focus:ring-2 focus:ring-inset focus:ring-orange-500 transition-all border border-white/30"
-            >
-              <span className="sr-only">Open main menu</span>
-              {isMobileOpen ? (
-                <X size={24} className="block" />
-              ) : (
-                <Menu size={24} className="block" />
-              )}
-            </button>
-          </div>
-
-          {/* Desktop Navigation */}
-          <nav className="hidden md:flex items-center space-x-8">
-            <NavLink 
-              to="/" 
-              className={({ isActive }) => 
-                `px-3 py-2 text-sm font-medium relative after:absolute after:left-1/2 after:-bottom-1 after:h-0.5 after:w-0 after:bg-orange-400 hover:after:w-[calc(100%-1.5rem)] hover:after:left-3 after:transition-all after:duration-300 ${
-                  isActive ? 'text-orange-400 after:w-[calc(100%-1.5rem)] after:left-3' : 'text-white hover:text-orange-300 drop-shadow-md'
-                }`
-              }
-            >
-              Home
-            </NavLink>
-
-            <NavLink 
-              to="/menu" 
-              className={({ isActive }) => 
-                `px-3 py-2 text-sm font-medium relative after:absolute after:left-1/2 after:-bottom-1 after:h-0.5 after:w-0 after:bg-orange-400 hover:after:w-[calc(100%-1.5rem)] hover:after:left-3 after:transition-all after:duration-300 ${
-                  isActive ? 'text-orange-400 after:w-[calc(100%-1.5rem)] after:left-3' : 'text-white hover:text-orange-300 drop-shadow-md'
-                }`
-              }
-            >
-              Menu
-            </NavLink>
-
-            <NavLink 
-              to="/about" 
-              className={({ isActive }) => 
-                `px-3 py-2 text-sm font-medium relative after:absolute after:left-1/2 after:-bottom-1 after:h-0.5 after:w-0 after:bg-orange-400 hover:after:w-[calc(100%-1.5rem)] hover:after:left-3 after:transition-all after:duration-300 ${
-                  isActive ? 'text-orange-400 after:w-[calc(100%-1.5rem)] after:left-3' : 'text-white hover:text-orange-300 drop-shadow-md'
-                }`
-              }
-            >
-              About Us
-            </NavLink>
-
-            <NavLink 
-              to="/gallery" 
-              className={({ isActive }) => 
-                `px-3 py-2 text-sm font-medium relative after:absolute after:left-1/2 after:-bottom-1 after:h-0.5 after:w-0 after:bg-orange-400 hover:after:w-[calc(100%-1.5rem)] hover:after:left-3 after:transition-all after:duration-300 ${
-                  isActive ? 'text-orange-400 after:w-[calc(100%-1.5rem)] after:left-3' : 'text-white hover:text-orange-300 drop-shadow-md'
-                }`
-              }
-            >
-              Gallery
-            </NavLink>
-
-            <NavLink 
-              to="/contact" 
-              className={({ isActive }) => 
-                `px-3 py-2 text-sm font-medium relative after:absolute after:left-1/2 after:-bottom-1 after:h-0.5 after:w-0 after:bg-orange-400 hover:after:w-[calc(100%-1.5rem)] hover:after:left-3 after:transition-all after:duration-300 ${
-                  isActive ? 'text-orange-400 after:w-[calc(100%-1.5rem)] after:left-3' : 'text-white hover:text-orange-300 drop-shadow-md'
-                }`
-              }
-            >
-              Contact
-            </NavLink>
-
-            <NavLink
-              to="/reservations"
-              className={({ isActive }) => 
-                `ml-4 px-4 py-2 rounded-md text-sm font-medium shadow-sm hover:shadow-md transition-all duration-200 ${
-                  isActive ? 'bg-orange-600 text-white' : 'bg-orange-500 text-white hover:bg-orange-600'
-                }`
-              }
-            >
-              Make Reservation
-            </NavLink>
-          </nav>
-        </div>
-      </div>
-
-      {/* Mobile Navigation */}
-      <div className={`md:hidden transition-all duration-300 ease-in-out ${isMobileOpen ? 'max-h-96 opacity-100' : 'max-h-0 opacity-0 overflow-hidden'} bg-gray-900/95 backdrop-blur-sm`}>
-        <div className="px-2 pt-2 pb-4 space-y-1 sm:px-3">
+    <>
+      <header
+        className={`fixed top-0 left-0 right-0 z-50 transition-[background,box-shadow,border-color] duration-300 ease-out ${barSurface}`}
+        style={{ paddingTop: "env(safe-area-inset-top)" }}
+      >
+        <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-3 px-4 sm:px-6 lg:h-[4.5rem] lg:px-8">
           <NavLink
             to="/"
+            className="group flex min-w-0 shrink items-center gap-2 sm:gap-3"
             onClick={() => setIsMobileOpen(false)}
-            className={({ isActive }) => 
-              `block px-3 py-2 rounded-md text-base font-medium transition-colors ${
-                isActive ? 'text-orange-400 bg-gray-800' : 'text-white hover:text-orange-300 hover:bg-gray-800'
-              }`
-            }
           >
-            Home
+            <img
+              src={logo}
+              alt="FoodsByRuthy home"
+              className="h-9 w-auto shrink-0 sm:h-10 lg:h-11"
+            />
+            <span className="truncate font-semibold tracking-tight text-white drop-shadow-sm sm:text-[0.95rem] lg:text-base">
+              <span className="sm:hidden">Ruthy&apos;s</span>
+              <span className="hidden sm:inline">FoodsByRuthy</span>
+            </span>
           </NavLink>
 
-          <NavLink
-            to="/menu"
-            onClick={() => setIsMobileOpen(false)}
-            className={({ isActive }) => 
-              `block px-3 py-2 rounded-md text-base font-medium transition-colors ${
-                isActive ? 'text-orange-400 bg-gray-800' : 'text-white hover:text-orange-300 hover:bg-gray-800'
-              }`
-            }
+          <nav
+            className="hidden items-center gap-1 rounded-full border border-white/10 bg-white/[0.06] p-1 shadow-inner lg:flex"
+            aria-label="Main"
           >
-            Menu
-          </NavLink>
+            {NAV_LINKS.map(({ to, label }) => (
+              <NavLink
+                key={to}
+                to={to}
+                className={({ isActive }) =>
+                  `${linkBase} ${
+                    isActive
+                      ? "bg-orange-500/25 text-orange-100 shadow-sm"
+                      : "text-white/90 hover:bg-white/10 hover:text-white"
+                  }`
+                }
+              >
+                {label}
+              </NavLink>
+            ))}
+          </nav>
 
-          <NavLink
-            to="/about"
-            onClick={() => setIsMobileOpen(false)}
-            className={({ isActive }) => 
-              `block px-3 py-2 rounded-md text-base font-medium transition-colors ${
-                isActive ? 'text-orange-400 bg-gray-800' : 'text-white hover:text-orange-300 hover:bg-gray-800'
-              }`
-            }
-          >
-            About Us
-          </NavLink>
+          <div className="flex items-center gap-2 lg:gap-3">
+            <NavLink
+              to="/reservations"
+              className="hidden rounded-full bg-orange-500 px-4 py-2.5 text-sm font-semibold text-white shadow-md transition hover:bg-orange-400 focus:outline-none focus-visible:ring-2 focus-visible:ring-orange-300 focus-visible:ring-offset-2 focus-visible:ring-offset-stone-950 lg:inline-flex"
+            >
+              Reserve
+            </NavLink>
 
-          <NavLink
-            to="/gallery"
-            onClick={() => setIsMobileOpen(false)}
-            className={({ isActive }) => 
-              `block px-3 py-2 rounded-md text-base font-medium transition-colors ${
-                isActive ? 'text-orange-400 bg-gray-800' : 'text-white hover:text-orange-300 hover:bg-gray-800'
-              }`
-            }
-          >
-            Gallery
-          </NavLink>
-
-          <NavLink
-            to="/contact"
-            onClick={() => setIsMobileOpen(false)}
-            className={({ isActive }) => 
-              `block px-3 py-2 rounded-md text-base font-medium transition-colors ${
-                isActive ? 'text-orange-400 bg-gray-800' : 'text-white hover:text-orange-300 hover:bg-gray-800'
-              }`
-            }
-          >
-            Contact
-          </NavLink>
-
-          <NavLink
-            to="/reservations"
-            onClick={() => setIsMobileOpen(false)}
-            className={({ isActive }) => 
-              `block w-full mt-2 px-4 py-2 rounded-md text-base font-medium text-center shadow-sm transition-colors ${
-                isActive ? 'bg-orange-600 text-white' : 'bg-orange-500 text-white hover:bg-orange-600'
-              }`
-            }
-          >
-            Make Reservation
-          </NavLink>
+            <button
+              type="button"
+              className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-white/20 bg-white/10 text-white backdrop-blur-sm transition hover:bg-white/20 focus:outline-none focus-visible:ring-2 focus-visible:ring-orange-400 lg:hidden"
+              onClick={() => setIsMobileOpen((o) => !o)}
+              aria-expanded={isMobileOpen}
+              aria-controls="mobile-menu"
+              aria-label={isMobileOpen ? "Close menu" : "Open menu"}
+            >
+              {isMobileOpen ? <X className="h-6 w-6" strokeWidth={2} /> : <Menu className="h-6 w-6" strokeWidth={2} />}
+            </button>
+          </div>
         </div>
-      </div>
-    </header>
+      </header>
+
+      {isMobileOpen && (
+        <div
+          id="mobile-menu"
+          className="fixed inset-0 z-40 lg:hidden"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Site navigation"
+        >
+          <button
+            type="button"
+            className="absolute inset-0 bg-black/55 backdrop-blur-sm"
+            onClick={() => setIsMobileOpen(false)}
+            aria-label="Close menu"
+          />
+
+          <nav
+            className="absolute left-3 right-3 top-[calc(4rem+env(safe-area-inset-top))] max-h-[min(78dvh,calc(100dvh-5.5rem))] overflow-y-auto overscroll-contain rounded-2xl border border-white/15 bg-stone-950/98 p-4 shadow-2xl sm:left-4 sm:right-4"
+            style={{ WebkitOverflowScrolling: "touch" }}
+          >
+            <p className="mb-3 border-b border-white/10 pb-3 text-xs font-medium uppercase tracking-widest text-orange-300/90">
+              Navigate
+            </p>
+            <ul className="flex flex-col gap-1">
+              {NAV_LINKS.map(({ to, label }) => (
+                <li key={to}>
+                  <NavLink
+                    to={to}
+                    onClick={() => setIsMobileOpen(false)}
+                    className={({ isActive }) =>
+                      `block rounded-xl px-4 py-3 text-base font-medium transition ${
+                        isActive
+                          ? "bg-orange-500/20 text-orange-200"
+                          : "text-white/95 hover:bg-white/10"
+                      }`
+                    }
+                  >
+                    {label}
+                  </NavLink>
+                </li>
+              ))}
+            </ul>
+            <div className="mt-4 border-t border-white/10 pt-4">
+              <NavLink
+                to="/reservations"
+                onClick={() => setIsMobileOpen(false)}
+                className="flex w-full items-center justify-center rounded-xl bg-orange-500 px-4 py-3.5 text-base font-semibold text-white shadow-lg transition hover:bg-orange-400"
+              >
+                Make a reservation
+              </NavLink>
+            </div>
+          </nav>
+        </div>
+      )}
+    </>
   );
 };
 

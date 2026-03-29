@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { Link } from 'react-router-dom';
 import bGroundImg from "../assets/imgs/ruthyhero.jpg";
 
 const Menu = () => {
@@ -152,9 +153,12 @@ const Menu = () => {
                 <p className="text-amber-600 mb-4 text-sm">{item.description}</p>
                 <div className="flex justify-between items-center">
                   <span className="text-amber-700 font-bold text-lg">${item.price.toFixed(2)}</span>
-                  <button className="bg-amber-500 hover:bg-amber-600 text-white px-4 py-1 rounded-full text-sm transition-colors duration-300">
-                    Add to Order
-                  </button>
+                  <Link
+                    to="/contact"
+                    className="inline-block bg-amber-500 hover:bg-amber-600 text-white px-4 py-1 rounded-full text-sm transition-colors duration-300"
+                  >
+                    Order inquiry
+                  </Link>
                 </div>
               </div>
             </div>

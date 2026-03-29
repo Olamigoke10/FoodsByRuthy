@@ -1,10 +1,11 @@
 import React from 'react';
+import { Link } from 'react-router-dom';
 import bGroundImg from "../assets/imgs/ruthyhero.jpg";
-import { Users, Heart, Sprout, Calendar, Utensils, Award } from 'lucide-react';
+import { Users, Heart, Sprout, Utensils, Award } from 'lucide-react';
 
 const About = () => {
   return (
-    <div className="min-h-screen">
+    <div className="min-h-screen pt-20">
       {/* Hero Section with Background */}
       <div className='relative h-96'>
         <div 
@@ -163,12 +164,18 @@ const About = () => {
             Join us for a meal and discover why we've been a community favorite for over a decade.
           </p>
           <div className="flex flex-col sm:flex-row gap-4 justify-center">
-            <button className="bg-white text-orange-700 px-6 py-3 rounded-md font-semibold hover:bg-gray-100 transition-colors">
+            <Link
+              to="/reservations"
+              className="bg-white text-orange-700 px-6 py-3 rounded-md font-semibold hover:bg-gray-100 transition-colors text-center"
+            >
               Make a Reservation
-            </button>
-            <button className="border-2 border-white text-white px-6 py-3 rounded-md font-semibold hover:bg-white hover:text-orange-700 transition-colors">
+            </Link>
+            <Link
+              to="/menu"
+              className="border-2 border-white text-white px-6 py-3 rounded-md font-semibold hover:bg-white hover:text-orange-700 transition-colors text-center"
+            >
               View Our Menu
-            </button>
+            </Link>
           </div>
         </section>
       </div>
