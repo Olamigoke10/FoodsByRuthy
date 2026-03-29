@@ -1,183 +1,206 @@
-import React from 'react';
-import { Link } from 'react-router-dom';
+import React from "react";
+import { Link } from "react-router-dom";
 import bGroundImg from "../assets/imgs/ruthyhero.jpg";
-import { Users, Heart, Sprout, Utensils, Award } from 'lucide-react';
+import { Users, Heart, Sprout, Utensils, Award, ArrowRight } from "lucide-react";
+
+const philosophy = [
+  {
+    icon: Sprout,
+    title: "Farm-to-table",
+    text: "We work with local farmers and producers for seasonal ingredients—better flavor and a smaller footprint.",
+  },
+  {
+    icon: Heart,
+    title: "Made with care",
+    text: "Traditional recipes and techniques, refined over generations and plated with attention to every detail.",
+  },
+  {
+    icon: Users,
+    title: "Community first",
+    text: "A place for birthdays, date nights, and quiet Tuesdays—everyone leaves feeling like a regular.",
+  },
+];
+
+const team = [
+  {
+    name: "Ruthy Martinez",
+    role: "Founder & Executive Chef",
+    icon: Users,
+    bio: "The heart and soul behind our recipes, with over 30 years of culinary experience.",
+  },
+  {
+    name: "Marcus Johnson",
+    role: "Head Chef",
+    icon: Utensils,
+    bio: "Brings innovation to traditional dishes with modern technique and respect for the classics.",
+  },
+  {
+    name: "Elena Rodriguez",
+    role: "Pastry Chef",
+    icon: Award,
+    bio: "Desserts that complement every course—seasonal, playful, and never an afterthought.",
+  },
+  {
+    name: "David Kim",
+    role: "Restaurant Manager",
+    icon: Users,
+    bio: "Makes sure every guest feels welcome from the first hello to the last bite.",
+  },
+];
 
 const About = () => {
   return (
-    <div className="min-h-screen pt-20">
-      {/* Hero Section with Background */}
-      <div className='relative h-96'>
-        <div 
-          className='absolute inset-0 bg-cover bg-center z-0 bg-fixed'
-          style={{ backgroundImage: `url(${bGroundImg})` }}
-        />
-        <div className="absolute inset-0 bg-black/50 z-0" />
-        <div className="relative z-10 h-full flex flex-col justify-center items-center text-center px-4">
-          <h1 className="text-4xl md:text-5xl font-bold text-white mb-4">Our Story</h1>
-          <p className="text-xl text-orange-200 max-w-2xl">
-            From a family kitchen to your table - a journey of flavor, passion, and tradition
-          </p>
-        </div>
-      </div>
+    <div className="relative min-h-screen overflow-hidden pb-20">
+      <div
+        className="absolute inset-0 z-0 bg-cover bg-center bg-scroll md:bg-fixed"
+        style={{ backgroundImage: `url(${bGroundImg})` }}
+      />
+      <div className="absolute inset-0 z-0 bg-gradient-to-b from-stone-950/92 via-stone-900/88 to-stone-950" />
 
-      {/* Content Container */}
-      <div className="max-w-6xl mx-auto px-4 py-12">
-        {/* Our Story Section */}
-        <section className="mb-16">
-          <h2 className="text-3xl font-bold text-center mb-8 text-orange-700">How It All Began</h2>
-          <div className="flex flex-col md:flex-row gap-8 items-center">
-            <div className="md:w-1/2">
-              <p className="text-lg mb-4">
-                FoodsByRuthy began in 2010 when Ruthy Martinez turned her lifelong passion for cooking into a small neighborhood eatery. What started as a humble kitchen serving comfort food to locals quickly grew into a beloved culinary destination.
-              </p>
-              <p className="text-lg mb-4">
-                Ruthy's recipes were passed down through generations, with each dish telling a story of family traditions, cultural heritage, and the simple joy of sharing a meal with loved ones.
-              </p>
-              <p className="text-lg">
-                Today, we continue to honor Ruthy's original vision by crafting dishes that blend traditional techniques with modern creativity, always using the freshest locally-sourced ingredients.
-              </p>
+      <div className="relative z-10">
+        <header className="mb-0 px-4 pb-16 pt-[calc(6rem+env(safe-area-inset-top))] text-center sm:pb-20 sm:pt-[calc(7rem+env(safe-area-inset-top))] lg:pb-24">
+          <p className="font-sans mb-3 text-xs font-semibold uppercase tracking-[0.25em] text-amber-300/90">
+            FoodsByRuthy
+          </p>
+          <h1 className="font-display text-4xl font-semibold text-white sm:text-5xl md:text-6xl">Our story</h1>
+          <div className="mx-auto mt-5 h-px w-24 bg-gradient-to-r from-transparent via-amber-400 to-transparent" />
+          <p className="font-sans mx-auto mt-6 max-w-2xl text-base leading-relaxed text-stone-300 md:text-lg">
+            From a family kitchen to your table—flavor, passion, and tradition since 2010.
+          </p>
+        </header>
+
+        <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+          <div className="mb-4 grid grid-cols-2 gap-3 sm:mx-auto sm:max-w-xl sm:grid-cols-3">
+            <div className="rounded-2xl border border-white/10 bg-white/5 px-4 py-4 text-center backdrop-blur-sm">
+              <p className="font-display text-2xl font-semibold text-white md:text-3xl">2010</p>
+              <p className="font-sans mt-1 text-xs text-stone-400">Year we opened</p>
             </div>
-            <div className="md:w-1/2">
-              <div className="bg-orange-100 p-6 rounded-lg shadow-lg">
-                <h3 className="text-xl font-semibold mb-4 text-orange-800">Our Commitment</h3>
-                <p className="mb-4">
-                  Our commitment to quality, community, and authentic flavor has remained unchanged since day one. We invite you to become part of our story.
+            <div className="rounded-2xl border border-white/10 bg-white/5 px-4 py-4 text-center backdrop-blur-sm">
+              <p className="font-display text-2xl font-semibold text-white md:text-3xl">15+</p>
+              <p className="font-sans mt-1 text-xs text-stone-400">Years serving</p>
+            </div>
+            <div className="col-span-2 rounded-2xl border border-white/10 bg-white/5 px-4 py-4 text-center backdrop-blur-sm sm:col-span-1">
+              <p className="font-display text-2xl font-semibold text-white md:text-3xl">Local</p>
+              <p className="font-sans mt-1 text-xs text-stone-400">Farm partners</p>
+            </div>
+          </div>
+
+          <section className="mb-16 rounded-2xl border border-stone-200/80 bg-white/95 p-6 shadow-xl backdrop-blur-sm sm:p-10 md:mb-20">
+            <h2 className="font-display mb-8 text-center text-3xl font-semibold text-stone-900 md:text-4xl">
+              How it all began
+            </h2>
+            <div className="grid gap-10 md:grid-cols-2 md:items-start md:gap-12">
+              <div className="font-sans space-y-5 text-base leading-relaxed text-stone-700 md:text-lg">
+                <p>
+                  FoodsByRuthy began in 2010 when Ruthy Martinez turned her lifelong passion for cooking into a small
+                  neighborhood eatery. What started as a humble kitchen serving comfort food to locals quickly grew into
+                  a beloved culinary destination.
                 </p>
-                <div className="flex items-center text-orange-700">
-                  <Heart className="mr-2" size={20} />
-                  <span>Family recipes passed down for generations</span>
-                </div>
-                <div className="flex items-center text-orange-700 mt-2">
-                  <Sprout className="mr-2" size={20} />
-                  <span>Locally-sourced, seasonal ingredients</span>
-                </div>
-                <div className="flex items-center text-orange-700 mt-2">
-                  <Users className="mr-2" size={20} />
-                  <span>A welcoming atmosphere for all</span>
-                </div>
+                <p>
+                  Ruthy&apos;s recipes were passed down through generations, with each dish telling a story of family
+                  traditions, cultural heritage, and the simple joy of sharing a meal with loved ones.
+                </p>
+                <p className="text-stone-600">
+                  Today, we honor that vision by blending traditional techniques with modern creativity—always with the
+                  freshest locally sourced ingredients we can find.
+                </p>
               </div>
+              <aside className="rounded-2xl border border-amber-200/80 bg-gradient-to-br from-amber-50 to-orange-50/80 p-6 shadow-inner md:p-8">
+                <h3 className="font-display text-xl font-semibold text-stone-900 md:text-2xl">Our commitment</h3>
+                <p className="font-sans mt-3 text-stone-700">
+                  Quality, community, and authentic flavor—unchanged since day one. We&apos;d love for you to become part
+                  of our story.
+                </p>
+                <ul className="font-sans mt-6 space-y-3 text-stone-800">
+                  <li className="flex gap-3">
+                    <Heart className="mt-0.5 h-5 w-5 shrink-0 text-amber-600" aria-hidden />
+                    <span>Family recipes passed down for generations</span>
+                  </li>
+                  <li className="flex gap-3">
+                    <Sprout className="mt-0.5 h-5 w-5 shrink-0 text-amber-600" aria-hidden />
+                    <span>Locally sourced, seasonal ingredients</span>
+                  </li>
+                  <li className="flex gap-3">
+                    <Users className="mt-0.5 h-5 w-5 shrink-0 text-amber-600" aria-hidden />
+                    <span>A welcoming table for everyone</span>
+                  </li>
+                </ul>
+              </aside>
             </div>
-          </div>
-        </section>
+          </section>
 
-        {/* Philosophy Section */}
-        <section className="mb-16 bg-orange-50 py-12 px-6 rounded-xl">
-          <h2 className="text-3xl font-bold text-center mb-12 text-orange-700">Our Philosophy</h2>
-          <p className="text-xl text-center max-w-3xl mx-auto mb-12">
-            At FoodsByRuthy, we believe that great food is more than just nourishment—it's an experience that brings people together, creates memories, and celebrates life's special moments.
-          </p>
-          
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-            <div className="bg-white p-6 rounded-lg shadow-md text-center">
-              <div className="flex justify-center mb-4">
-                <div className="bg-orange-100 p-3 rounded-full">
-                  <Sprout className="text-orange-600" size={30} />
-                </div>
-              </div>
-              <h3 className="text-xl font-semibold mb-3 text-orange-800">Farm-to-Table Freshness</h3>
-              <p className="text-gray-700">
-                We partner with local farmers and producers to bring you the freshest seasonal ingredients, supporting our community while reducing our environmental footprint.
+          <section className="mb-16 md:mb-20">
+            <div className="mb-10 text-center md:mb-12">
+              <h2 className="font-display text-3xl font-semibold text-white md:text-4xl">Our philosophy</h2>
+              <p className="font-sans mx-auto mt-4 max-w-2xl text-stone-300">
+                Great food is more than nourishment—it&apos;s memory, connection, and celebration.
               </p>
             </div>
-            
-            <div className="bg-white p-6 rounded-lg shadow-md text-center">
-              <div className="flex justify-center mb-4">
-                <div className="bg-orange-100 p-3 rounded-full">
-                  <Heart className="text-orange-600" size={30} />
+            <div className="grid gap-5 md:grid-cols-3 md:gap-6">
+              {philosophy.map((item) => { const Icon = item.icon;
+                return (
+                <div
+                  key={item.title}
+                  className="rounded-2xl border border-white/10 bg-stone-900/75 p-6 text-center shadow-lg backdrop-blur-md md:p-8"
+                >
+                  <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-amber-500/20 text-amber-300">
+                    <Icon className="h-7 w-7" aria-hidden />
+                  </div>
+                  <h3 className="font-display text-xl font-semibold text-white">{item.title}</h3>
+                  <p className="font-sans mt-3 text-sm leading-relaxed text-stone-400 md:text-base">{item.text}</p>
                 </div>
-              </div>
-              <h3 className="text-xl font-semibold mb-3 text-orange-800">Made with Love</h3>
-              <p className="text-gray-700">
-                Every dish is prepared with care and attention to detail, honoring the traditional recipes and techniques that have been perfected over generations.
-              </p>
+                );
+              })}
             </div>
-            
-            <div className="bg-white p-6 rounded-lg shadow-md text-center">
-              <div className="flex justify-center mb-4">
-                <div className="bg-orange-100 p-3 rounded-full">
-                  <Users className="text-orange-600" size={30} />
-                </div>
-              </div>
-              <h3 className="text-xl font-semibold mb-3 text-orange-800">Community Focused</h3>
-              <p className="text-gray-700">
-                We're more than a restaurant—we're a gathering place where friendships are formed, celebrations are held, and the community comes together.
-              </p>
-            </div>
-          </div>
-        </section>
+          </section>
 
-        {/* Team Section */}
-        <section className="mb-16">
-          <h2 className="text-3xl font-bold text-center mb-12 text-orange-700">Meet Our Culinary Family</h2>
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
-            <div className="text-center">
-              <div className="w-40 h-40 mx-auto rounded-full bg-orange-200 mb-4 flex items-center justify-center">
-                <Users size={60} className="text-orange-600" />
-              </div>
-              <h3 className="text-xl font-semibold mb-1">Ruthy Martinez</h3>
-              <p className="text-orange-600 italic">Founder & Executive Chef</p>
-              <p className="mt-3 text-gray-700">
-                The heart and soul behind our recipes, with over 30 years of culinary experience.
-              </p>
+          <section className="mb-16 md:mb-20">
+            <h2 className="font-display mb-10 text-center text-3xl font-semibold text-white md:mb-12 md:text-4xl">
+              Meet the team
+            </h2>
+            <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+              {team.map((member) => { const Icon = member.icon;
+                return (
+                <article
+                  key={member.name}
+                  className="group flex flex-col rounded-2xl border border-white/10 bg-white/95 p-6 text-center shadow-lg transition hover:-translate-y-0.5 hover:shadow-xl"
+                >
+                  <div className="mx-auto mb-4 flex h-28 w-28 items-center justify-center rounded-full bg-gradient-to-br from-amber-100 to-orange-100 ring-4 ring-amber-200/50 transition group-hover:ring-amber-300/80">
+                    <Icon className="h-12 w-12 text-amber-600" aria-hidden />
+                  </div>
+                  <h3 className="font-display text-xl font-semibold text-stone-900">{member.name}</h3>
+                  <p className="font-sans mt-1 text-sm font-medium text-amber-700">{member.role}</p>
+                  <p className="font-sans mt-4 flex-1 text-sm leading-relaxed text-stone-600">{member.bio}</p>
+                </article>
+                );
+              })}
             </div>
-            
-            <div className="text-center">
-              <div className="w-40 h-40 mx-auto rounded-full bg-orange-200 mb-4 flex items-center justify-center">
-                <Utensils size={60} className="text-orange-600" />
-              </div>
-              <h3 className="text-xl font-semibold mb-1">Marcus Johnson</h3>
-              <p className="text-orange-600 italic">Head Chef</p>
-              <p className="mt-3 text-gray-700">
-                Brings innovation to traditional dishes with his expertise in modern cooking techniques.
-              </p>
-            </div>
-            
-            <div className="text-center">
-              <div className="w-40 h-40 mx-auto rounded-full bg-orange-200 mb-4 flex items-center justify-center">
-                <Award size={60} className="text-orange-600" />
-              </div>
-              <h3 className="text-xl font-semibold mb-1">Elena Rodriguez</h3>
-              <p className="text-orange-600 italic">Pastry Chef</p>
-              <p className="mt-3 text-gray-700">
-                Creates delightful desserts that perfectly complement our main courses.
-              </p>
-            </div>
-            
-            <div className="text-center">
-              <div className="w-40 h-40 mx-auto rounded-full bg-orange-200 mb-4 flex items-center justify-center">
-                <Users size={60} className="text-orange-600" />
-              </div>
-              <h3 className="text-xl font-semibold mb-1">David Kim</h3>
-              <p className="text-orange-600 italic">Restaurant Manager</p>
-              <p className="mt-3 text-gray-700">
-                Ensures every guest has an exceptional dining experience from start to finish.
-              </p>
-            </div>
-          </div>
-        </section>
+          </section>
 
-        {/* CTA Section */}
-        <section className="bg-orange-700 text-white py-12 px-6 rounded-xl text-center">
-          <h2 className="text-3xl font-bold mb-6">Experience the FoodsByRuthy Difference</h2>
-          <p className="text-xl mb-8 max-w-2xl mx-auto">
-            Join us for a meal and discover why we've been a community favorite for over a decade.
-          </p>
-          <div className="flex flex-col sm:flex-row gap-4 justify-center">
-            <Link
-              to="/reservations"
-              className="bg-white text-orange-700 px-6 py-3 rounded-md font-semibold hover:bg-gray-100 transition-colors text-center"
-            >
-              Make a Reservation
-            </Link>
-            <Link
-              to="/menu"
-              className="border-2 border-white text-white px-6 py-3 rounded-md font-semibold hover:bg-white hover:text-orange-700 transition-colors text-center"
-            >
-              View Our Menu
-            </Link>
-          </div>
-        </section>
+          <section className="overflow-hidden rounded-2xl bg-gradient-to-br from-stone-900 via-stone-900 to-amber-950 px-6 py-12 text-center shadow-2xl sm:px-10 md:py-14">
+            <h2 className="font-display text-2xl font-semibold text-white sm:text-3xl md:text-4xl">
+              Experience FoodsByRuthy
+            </h2>
+            <p className="font-sans mx-auto mt-4 max-w-2xl text-stone-300">
+              Join us for a meal and see why we&apos;ve been a neighborhood favorite for over a decade.
+            </p>
+            <div className="mt-8 flex flex-col items-stretch justify-center gap-3 sm:flex-row sm:items-center sm:gap-4">
+              <Link
+                to="/reservations"
+                className="font-sans inline-flex items-center justify-center gap-2 rounded-full bg-amber-500 px-8 py-3.5 text-sm font-semibold text-stone-950 shadow-lg transition hover:bg-amber-400"
+              >
+                Reserve a table
+                <ArrowRight className="h-4 w-4" />
+              </Link>
+              <Link
+                to="/menu"
+                className="font-sans inline-flex items-center justify-center rounded-full border border-white/25 bg-white/5 px-8 py-3.5 text-sm font-semibold text-white transition hover:bg-white/15"
+              >
+                View the menu
+              </Link>
+            </div>
+          </section>
+        </div>
       </div>
     </div>
   );
