@@ -1,217 +1,149 @@
 import React, { useState } from "react";
-import { Link } from "react-router-dom";
-import { CalendarCheck, Clock, Users, CheckCircle } from "lucide-react";
-import bGroundImg from "../assets/imgs/ruthyhero.jpg";
+import { Link, useSearchParams } from "react-router-dom";
+import chicken from "../assets/imgs/dish-chicken.webp";
+import { DateField, GuestsField, TimeField } from "../components/common/BookingFields";
+import { GUEST_OPTIONS, SITE, TIME_SLOTS, formatTime, guestLabel, todayISO } from "../data/site";
 
-const initialForm = {
-  name: "",
-  email: "",
-  phone: "",
-  date: "",
-  time: "",
-  guests: "2",
-  notes: "",
+// The home page's quick form passes its choices in the URL; ignore anything invalid.
+const readParams = (params) => {
+  const date = params.get("date") ?? "";
+  const time = params.get("time");
+  const guests = params.get("guests");
+  return {
+    name: "",
+    email: "",
+    phone: "",
+    notes: "",
+    date: /^\d{4}-\d{2}-\d{2}$/.test(date) && date >= todayISO() ? date : "",
+    time: TIME_SLOTS.includes(time) ? time : "19:00",
+    guests: GUEST_OPTIONS.includes(guests) ? guests : "2",
+  };
 };
 
+const formatDate = (iso) =>
+  new Date(`${iso}T12:00`).toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric" });
+
+const PhoneLink = () => (
+  <a href={SITE.phoneHref} className="text-link whitespace-nowrap">
+    {SITE.phone}
+  </a>
+);
+
 const Reservations = () => {
-  const [form, setForm] = useState(initialForm);
+  const [params] = useSearchParams();
+  const [form, setForm] = useState(() => readParams(params));
   const [submitted, setSubmitted] = useState(false);
+  const onChange = (e) => setForm((f) => ({ ...f, [e.target.name]: e.target.value }));
 
-  const handleChange = (e) => {
-    const { name, value } = e.target;
-    setForm((prev) => ({ ...prev, [name]: value }));
-  };
-
-  const handleSubmit = (e) => {
+  const onSubmit = (e) => {
     e.preventDefault();
     setSubmitted(true);
+    window.scrollTo(0, 0);
   };
 
-  if (submitted) {
-    return (
-      <div className="min-h-screen pt-24 pb-16 px-4 bg-stone-100">
-        <div className="max-w-lg mx-auto text-center bg-white rounded-2xl shadow-lg p-10 border border-stone-200">
-          <div className="inline-flex items-center justify-center w-16 h-16 rounded-full bg-orange-100 text-orange-600 mb-6">
-            <CheckCircle className="w-9 h-9" />
-          </div>
-          <h1 className="text-2xl font-bold text-stone-900 mb-3">Request received</h1>
-          <p className="text-stone-600 mb-8">
-            Thank you, {form.name || "guest"}. We will confirm your table by phone or email shortly. For same-day
-            bookings, please call{" "}
-            <a href="tel:+15551234567" className="text-orange-600 font-medium hover:underline">
-              (555) 123-4567
-            </a>
-            .
-          </p>
-          <div className="flex flex-col sm:flex-row gap-3 justify-center">
-            <Link
-              to="/menu"
-              className="px-6 py-3 bg-orange-500 text-white rounded-lg font-medium hover:bg-orange-600 transition-colors"
-            >
-              Browse the menu
-            </Link>
-            <button
-              type="button"
-              onClick={() => {
-                setSubmitted(false);
-                setForm(initialForm);
-              }}
-              className="px-6 py-3 border border-stone-300 rounded-lg font-medium text-stone-700 hover:bg-stone-50 transition-colors"
-            >
-              New request
-            </button>
-          </div>
-        </div>
-      </div>
-    );
-  }
-
   return (
-    <div className="min-h-screen pt-24 pb-16 px-4 relative">
-      <div
-        className="absolute inset-0 bg-cover bg-center z-0 bg-fixed opacity-90"
-        style={{ backgroundImage: `url(${bGroundImg})` }}
-      />
-      <div className="absolute inset-0 bg-stone-900/75 z-0" />
-
-      <div className="max-w-xl mx-auto relative z-10">
-        <div className="text-center mb-10">
-          <h1 className="text-4xl md:text-5xl font-bold text-white mb-3">Reserve a table</h1>
-          <p className="text-orange-100 text-lg">Tell us when you would like to visit. We will follow up to confirm.</p>
-        </div>
-
-        <form
-          onSubmit={handleSubmit}
-          className="bg-white/95 backdrop-blur rounded-2xl shadow-xl p-6 md:p-8 space-y-5 border border-white/20"
-        >
-          <div>
-            <label htmlFor="name" className="block text-sm font-medium text-stone-700 mb-1">
-              Full name
-            </label>
-            <input
-              id="name"
-              name="name"
-              type="text"
-              required
-              autoComplete="name"
-              value={form.name}
-              onChange={handleChange}
-              className="w-full rounded-lg border border-stone-300 px-4 py-2.5 text-stone-900 focus:ring-2 focus:ring-orange-500 focus:border-orange-500 outline-none"
-            />
-          </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div>
-              <label htmlFor="email" className="block text-sm font-medium text-stone-700 mb-1">
-                Email
-              </label>
-              <input
-                id="email"
-                name="email"
-                type="email"
-                required
-                autoComplete="email"
-                value={form.email}
-                onChange={handleChange}
-                className="w-full rounded-lg border border-stone-300 px-4 py-2.5 text-stone-900 focus:ring-2 focus:ring-orange-500 focus:border-orange-500 outline-none"
-              />
-            </div>
-            <div>
-              <label htmlFor="phone" className="block text-sm font-medium text-stone-700 mb-1">
-                Phone
-              </label>
-              <input
-                id="phone"
-                name="phone"
-                type="tel"
-                required
-                autoComplete="tel"
-                value={form.phone}
-                onChange={handleChange}
-                className="w-full rounded-lg border border-stone-300 px-4 py-2.5 text-stone-900 focus:ring-2 focus:ring-orange-500 focus:border-orange-500 outline-none"
-              />
-            </div>
-          </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-            <div>
-              <label htmlFor="date" className="flex items-center gap-1 text-sm font-medium text-stone-700 mb-1">
-                <CalendarCheck className="w-4 h-4 text-orange-600" />
-                Date
-              </label>
-              <input
-                id="date"
-                name="date"
-                type="date"
-                required
-                value={form.date}
-                onChange={handleChange}
-                className="w-full rounded-lg border border-stone-300 px-4 py-2.5 text-stone-900 focus:ring-2 focus:ring-orange-500 focus:border-orange-500 outline-none"
-              />
-            </div>
-            <div>
-              <label htmlFor="time" className="flex items-center gap-1 text-sm font-medium text-stone-700 mb-1">
-                <Clock className="w-4 h-4 text-orange-600" />
-                Time
-              </label>
-              <input
-                id="time"
-                name="time"
-                type="time"
-                required
-                value={form.time}
-                onChange={handleChange}
-                className="w-full rounded-lg border border-stone-300 px-4 py-2.5 text-stone-900 focus:ring-2 focus:ring-orange-500 focus:border-orange-500 outline-none"
-              />
-            </div>
-            <div>
-              <label htmlFor="guests" className="flex items-center gap-1 text-sm font-medium text-stone-700 mb-1">
-                <Users className="w-4 h-4 text-orange-600" />
-                Guests
-              </label>
-              <select
-                id="guests"
-                name="guests"
-                value={form.guests}
-                onChange={handleChange}
-                className="w-full rounded-lg border border-stone-300 px-4 py-2.5 text-stone-900 focus:ring-2 focus:ring-orange-500 focus:border-orange-500 outline-none bg-white"
-              >
-                {[1, 2, 3, 4, 5, 6, 7, 8].map((n) => (
-                  <option key={n} value={String(n)}>
-                    {n} {n === 1 ? "guest" : "guests"}
-                  </option>
-                ))}
-                <option value="9+">9+ (call us)</option>
-              </select>
-            </div>
-          </div>
-
-          <div>
-            <label htmlFor="notes" className="block text-sm font-medium text-stone-700 mb-1">
-              Special requests (optional)
-            </label>
-            <textarea
-              id="notes"
-              name="notes"
-              rows={3}
-              value={form.notes}
-              onChange={handleChange}
-              placeholder="Allergies, occasion, seating preference…"
-              className="w-full rounded-lg border border-stone-300 px-4 py-2.5 text-stone-900 focus:ring-2 focus:ring-orange-500 focus:border-orange-500 outline-none resize-y min-h-[88px]"
-            />
-          </div>
-
-          <button
-            type="submit"
-            className="w-full py-3.5 rounded-lg bg-orange-500 text-white font-semibold hover:bg-orange-600 transition-colors shadow-md"
-          >
-            Submit request
-          </button>
-          <p className="text-xs text-stone-500 text-center">
-            This demo does not send data to a server. In production, connect this form to your booking system or email
-            API.
+    <div className="relative overflow-clip bg-flame text-white">
+      <div className="wrap relative grid gap-10 pb-16 pt-10 md:pb-24 lg:min-h-[calc(100svh-4.75rem)] lg:grid-cols-2 lg:gap-16 lg:pt-16">
+        <div className="relative z-10">
+          <h1 className="title-xl text-[clamp(4rem,9vw,8.5rem)]!">
+            {submitted ? "Request received" : "Reserve a table"}
+          </h1>
+          <p className="mt-6 max-w-md text-lg font-medium leading-snug md:text-xl">
+            {submitted
+              ? "We will confirm your table by phone or email shortly."
+              : "Tell us when you would like to visit. We will follow up to confirm."}
           </p>
-        </form>
+        </div>
+        <img
+          src={chicken}
+          alt=""
+          className="absolute -bottom-72 -left-24 hidden w-[36rem] rotate-[60deg] drop-shadow-[1.8rem_-0.4rem_0_rgb(43_16_36/0.28)] lg:block"
+        />
+
+        <div className="relative z-10 self-start rounded-3xl bg-white p-6 text-aubergine sm:p-9">
+          {submitted ? (
+            <div role="status">
+              <h2 className="title-lg">
+                {formatDate(form.date)}, {formatTime(form.time)}
+              </h2>
+              <p className="mt-5 text-lg">
+                Table for {form.guests === "9+" ? "nine or more" : form.guests}, under {form.name}. For same-day
+                bookings, please call <PhoneLink />.
+              </p>
+              <div className="mt-8 flex flex-wrap gap-3">
+                <Link to="/menu" className="btn btn-dark">
+                  See the menu
+                </Link>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSubmitted(false);
+                    setForm(readParams(new URLSearchParams()));
+                  }}
+                  className="btn btn-line"
+                >
+                  New request
+                </button>
+              </div>
+            </div>
+          ) : (
+            <form onSubmit={onSubmit} className="grid gap-5 sm:grid-cols-6">
+              <div className="sm:col-span-6">
+                <DateField value={form.date} onChange={onChange} />
+              </div>
+              <div className="sm:col-span-3">
+                <TimeField value={form.time} onChange={onChange} />
+              </div>
+              <div className="sm:col-span-3">
+                <GuestsField value={form.guests} onChange={onChange} />
+              </div>
+              {form.guests === "9+" && (
+                <p className="rounded-xl bg-corn px-4 py-3 font-semibold sm:col-span-6">
+                  For {guestLabel("9+")}, please call us on <PhoneLink /> so we can set the room up.
+                </p>
+              )}
+              <div className="sm:col-span-6">
+                <label htmlFor="name" className="field-label">
+                  Full name
+                </label>
+                <input id="name" name="name" required autoComplete="name" value={form.name} onChange={onChange} className="field" />
+              </div>
+              <div className="sm:col-span-3">
+                <label htmlFor="email" className="field-label">
+                  Email
+                </label>
+                <input id="email" name="email" type="email" required autoComplete="email" value={form.email} onChange={onChange} className="field" />
+              </div>
+              <div className="sm:col-span-3">
+                <label htmlFor="phone" className="field-label">
+                  Phone
+                </label>
+                <input id="phone" name="phone" type="tel" required autoComplete="tel" value={form.phone} onChange={onChange} className="field" />
+              </div>
+              <div className="sm:col-span-6">
+                <label htmlFor="notes" className="field-label">
+                  Special requests (optional)
+                </label>
+                <textarea
+                  id="notes"
+                  name="notes"
+                  rows={3}
+                  value={form.notes}
+                  onChange={onChange}
+                  placeholder="Allergies, occasion, seating preference"
+                  className="field resize-y"
+                />
+              </div>
+              <button type="submit" className="btn btn-dark sm:col-span-6">
+                Request this table
+              </button>
+              <p className="text-[0.9375rem] text-aubergine-soft sm:col-span-6">
+                This demo does not send data to a server. In production, connect this form to your booking system or
+                email API.
+              </p>
+            </form>
+          )}
+        </div>
       </div>
     </div>
   );
