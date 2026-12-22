@@ -1,8 +1,10 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import chicken from "../assets/imgs/dish-chicken.webp";
 import { DateField, GuestsField, TimeField } from "../components/common/BookingFields";
+import { SendError, SpamTrap } from "../components/common/FormExtras";
 import { GUEST_OPTIONS, SITE, TIME_SLOTS, formatTime, guestLabel, todayISO } from "../data/site";
+import useSendForm from "../hooks/useSendForm";
 
 // The home page's quick form passes its choices in the URL; ignore anything invalid.
 const readParams = (params) => {
@@ -14,6 +16,7 @@ const readParams = (params) => {
     email: "",
     phone: "",
     notes: "",
+    website: "",
     date: /^\d{4}-\d{2}-\d{2}$/.test(date) && date >= todayISO() ? date : "",
     time: TIME_SLOTS.includes(time) ? time : "19:00",
     guests: GUEST_OPTIONS.includes(guests) ? guests : "2",
@@ -32,14 +35,18 @@ const PhoneLink = () => (
 const Reservations = () => {
   const [params] = useSearchParams();
   const [form, setForm] = useState(() => readParams(params));
-  const [submitted, setSubmitted] = useState(false);
+  const { status, send, reset } = useSendForm("booking");
+  const submitted = status === "sent";
   const onChange = (e) => setForm((f) => ({ ...f, [e.target.name]: e.target.value }));
 
   const onSubmit = (e) => {
     e.preventDefault();
-    setSubmitted(true);
-    window.scrollTo(0, 0);
+    send(form);
   };
+
+  useEffect(() => {
+    if (submitted) window.scrollTo(0, 0);
+  }, [submitted]);
 
   return (
     <div className="relative overflow-clip bg-flame text-white">
@@ -77,7 +84,7 @@ const Reservations = () => {
                 <button
                   type="button"
                   onClick={() => {
-                    setSubmitted(false);
+                    reset();
                     setForm(readParams(new URLSearchParams()));
                   }}
                   className="btn btn-line"
@@ -134,13 +141,11 @@ const Reservations = () => {
                   className="field resize-y"
                 />
               </div>
-              <button type="submit" className="btn btn-dark sm:col-span-6">
-                Request this table
+              <SpamTrap value={form.website} onChange={onChange} />
+              <button type="submit" disabled={status === "sending"} className="btn btn-dark sm:col-span-6">
+                {status === "sending" ? "Sending…" : "Request this table"}
               </button>
-              <p className="text-[0.9375rem] text-aubergine-soft sm:col-span-6">
-                This demo does not send data to a server. In production, connect this form to your booking system or
-                email API.
-              </p>
+              <SendError show={status === "error"} className="empty:hidden sm:col-span-6" />
             </form>
           )}
         </div>

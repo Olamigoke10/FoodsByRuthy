@@ -1,21 +1,23 @@
 import React, { useState } from "react";
 import aubergine from "../assets/imgs/dish-aubergine.webp";
 import Dish from "../components/common/Dish";
+import { SendError, SpamTrap } from "../components/common/FormExtras";
 import PageHead from "../components/common/PageHead";
 import { DIRECTIONS_URL, SITE } from "../data/site";
 import useOpenStatus from "../hooks/useOpenStatus";
+import useSendForm from "../hooks/useSendForm";
 
-const EMPTY = { name: "", email: "", phone: "", topic: "general", message: "" };
+const EMPTY = { name: "", email: "", phone: "", topic: "general", message: "", website: "" };
 
 const Contact = () => {
-  const status = useOpenStatus();
-  const [sent, setSent] = useState(false);
+  const openStatus = useOpenStatus();
+  const { status, send, reset } = useSendForm("contact");
   const [form, setForm] = useState(EMPTY);
   const onChange = (e) => setForm((f) => ({ ...f, [e.target.name]: e.target.value }));
 
   const onSubmit = (e) => {
     e.preventDefault();
-    setSent(true);
+    send(form);
   };
 
   return (
@@ -52,7 +54,7 @@ const Contact = () => {
               <br />
               Closed Monday
             </p>
-            <p className="mt-2 font-bold text-flame">{status.label}</p>
+            <p className="mt-2 font-bold text-flame">{openStatus.label}</p>
           </div>
           <div>
             <h2 className="title-md">Find us</h2>
@@ -75,16 +77,16 @@ const Contact = () => {
         </div>
 
         <div>
-          {sent ? (
+          {status === "sent" ? (
             <div role="status" className="rounded-3xl bg-corn p-8 md:p-12">
               <h2 className="title-lg">Thank you</h2>
               <p className="mt-6 max-w-md text-lg">
-                Your note is on its way. We&apos;ll reply to <strong className="break-all">{form.email}</strong> soon.
+                We have your message. We&apos;ll reply to <strong className="break-all">{form.email}</strong> soon.
               </p>
               <button
                 type="button"
                 onClick={() => {
-                  setSent(false);
+                  reset();
                   setForm(EMPTY);
                 }}
                 className="btn btn-dark mt-8"
@@ -130,11 +132,13 @@ const Contact = () => {
                 </label>
                 <textarea id="contact-message" name="message" required rows={6} value={form.message} onChange={onChange} className="field resize-y" />
               </div>
-              <button type="submit" className="btn btn-dark sm:col-span-2">
-                Send message
+              <SpamTrap value={form.website} onChange={onChange} />
+              <button type="submit" disabled={status === "sending"} className="btn btn-dark sm:col-span-2">
+                {status === "sending" ? "Sending…" : "Send message"}
               </button>
+              <SendError show={status === "error"} className="empty:hidden sm:col-span-2" />
               <p className="text-[0.9375rem] text-aubergine-soft sm:col-span-2">
-                We never share your details. Demo form: connect it to your email service or API when you deploy.
+                We never share your details.
               </p>
             </form>
           )}
