@@ -1,197 +1,169 @@
-import React, { useState } from "react";
-import { motion as Motion } from "framer-motion";
-import { NavLink } from "react-router-dom";
-import { Camera, UtensilsCrossed, Sparkles } from "lucide-react";
-import bGroundImg from "../assets/imgs/ruthyhero.jpg";
+import React, { useEffect, useRef, useState } from "react";
+import { Link } from "react-router-dom";
+import { ChevronLeft, ChevronRight, X } from "lucide-react";
+import tableWide from "../assets/imgs/table-wide.webp";
+import potatoes from "../assets/imgs/photo-potatoes.webp";
+import couscous from "../assets/imgs/photo-couscous.webp";
+import broccoli from "../assets/imgs/photo-broccoli.webp";
+import peppers from "../assets/imgs/photo-peppers.webp";
+import lemonade from "../assets/imgs/photo-lemonade.webp";
+import sauce from "../assets/imgs/dish-sauce.webp";
+import Dish from "../components/common/Dish";
+import PageHead from "../components/common/PageHead";
 
 const FILTERS = [
   { id: "all", label: "All" },
+  { id: "food", label: "Food and drink" },
   { id: "space", label: "The room" },
-  { id: "food", label: "Food & drink" },
   { id: "moments", label: "Moments" },
 ];
 
-const photos = [
-  {
-    id: "dining",
-    src: bGroundImg,
-    alt: "Warm dining room at FoodsByRuthy",
-    caption: "Our dining room",
-    tag: "space",
-    aspect: "aspect-[4/5] md:aspect-[3/4]",
-  },
-  {
-    id: "plate",
-    src: "https://images.unsplash.com/photo-1504674900247-0877df9cc836?w=900&q=80",
-    alt: "Seasonal plated dish",
-    caption: "Seasonal plates",
-    tag: "food",
-    external: true,
-    aspect: "aspect-square md:aspect-[5/4]",
-  },
-  {
-    id: "table",
-    src: "https://images.unsplash.com/photo-1414235077428-338989a2e8c0?w=900&q=80",
-    alt: "Fine dining table setting",
-    caption: "Evenings with friends",
-    tag: "moments",
-    external: true,
-    aspect: "aspect-[4/3]",
-  },
-  {
-    id: "produce",
-    src: "https://images.unsplash.com/photo-1559339352-11d035aa65de?w=900&q=80",
-    alt: "Fresh ingredients",
-    caption: "From local farms",
-    tag: "food",
-    external: true,
-    aspect: "aspect-[3/4]",
-  },
-  {
-    id: "interior",
-    src: "https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?w=900&q=80",
-    alt: "Restaurant interior",
-    caption: "Gather around the table",
-    tag: "space",
-    external: true,
-    aspect: "aspect-[4/5]",
-  },
-  {
-    id: "dessert",
-    src: "https://images.unsplash.com/photo-1551218808-94e220e084d2?w=900&q=80",
-    alt: "House dessert",
-    caption: "Sweet finishes",
-    tag: "food",
-    external: true,
-    aspect: "aspect-square",
-  },
+const unsplash = (id) => `https://images.unsplash.com/${id}?w=1200&q=80`;
+
+const PHOTOS = [
+  { id: "spread", src: tableWide, caption: "The full table", alt: "A table covered with roast chicken, potatoes, couscous and salads", tag: "food", size: [2000, 1334] },
+  { id: "couscous", src: couscous, caption: "Couscous with peas and carrot", alt: "A bowl of couscous with peas and carrot", tag: "food", size: [800, 1180] },
+  { id: "interior", src: unsplash("photo-1517248135467-4c7edcad34c4"), caption: "Gather around the table", alt: "Restaurant interior", tag: "space", size: [1200, 800] },
+  { id: "lemonade", src: lemonade, caption: "Lemon and mint", alt: "A glass jug of water with lemon and mint beside a wooden board", tag: "food", size: [1200, 1065] },
+  { id: "broccoli", src: broccoli, caption: "Chicken and broccoli", alt: "Sliced chicken with broccoli and cherry tomatoes in a black pan", tag: "food", size: [900, 1146] },
+  { id: "plate", src: unsplash("photo-1504674900247-0877df9cc836"), caption: "Seasonal plates", alt: "Seasonal plated dish", tag: "food", size: [1200, 800] },
+  { id: "potatoes", src: potatoes, caption: "Roast potatoes with olives", alt: "Roast potatoes with olives and sausage in a cast-iron pan", tag: "food", size: [1200, 645] },
+  { id: "peppers", src: peppers, caption: "Grilled peppers", alt: "Red and yellow grilled peppers on a black plate", tag: "food", size: [800, 1805] },
+  { id: "table", src: unsplash("photo-1414235077428-338989a2e8c0"), caption: "Evenings with friends", alt: "Table set for dinner", tag: "moments", size: [1200, 800] },
 ];
+
+const Lightbox = ({ photos, index, setIndex }) => {
+  const ref = useRef(null);
+  const photo = photos[index];
+  const step = (n) => setIndex((index + n + photos.length) % photos.length);
+
+  useEffect(() => {
+    ref.current.showModal();
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.body.style.overflow = "";
+    };
+  }, []);
+
+  const control = "grid size-12 place-items-center rounded-full bg-white text-aubergine transition-colors hover:bg-corn";
+
+  return (
+    <dialog
+      ref={ref}
+      aria-label={photo.caption}
+      onClose={() => setIndex(null)}
+      onClick={(e) => e.target === e.currentTarget && ref.current.close()}
+      onKeyDown={(e) => {
+        if (e.key === "ArrowRight") step(1);
+        if (e.key === "ArrowLeft") step(-1);
+      }}
+      className="m-0 h-dvh max-h-none w-screen max-w-none bg-aubergine text-white"
+    >
+      <div className="flex h-full flex-col gap-4 p-4 md:p-8">
+        <img src={photo.src} alt={photo.alt} className="min-h-0 flex-1 object-contain" />
+        <div className="flex items-center gap-3">
+          <p className="mr-auto font-display text-2xl font-extrabold leading-none md:text-3xl">{photo.caption}</p>
+          {photos.length > 1 && (
+            <>
+              <button type="button" aria-label="Previous photo" onClick={() => step(-1)} className={control}>
+                <ChevronLeft />
+              </button>
+              <button type="button" aria-label="Next photo" onClick={() => step(1)} className={control}>
+                <ChevronRight />
+              </button>
+            </>
+          )}
+          <button type="button" aria-label="Close" onClick={() => ref.current.close()} className={control}>
+            <X />
+          </button>
+        </div>
+      </div>
+    </dialog>
+  );
+};
 
 const Gallery = () => {
   const [filter, setFilter] = useState("all");
-
-  const visible = photos.filter((p) => filter === "all" || p.tag === filter);
+  const [index, setIndex] = useState(null);
+  const [failed, setFailed] = useState([]);
+  const photos = PHOTOS.filter((p) => (filter === "all" || p.tag === filter) && !failed.includes(p.id));
 
   return (
-    <div className="relative min-h-screen overflow-hidden pb-20 pt-[calc(5.5rem+env(safe-area-inset-top))]">
-      <div
-        className="absolute inset-0 z-0 bg-cover bg-center bg-scroll md:bg-fixed"
-        style={{ backgroundImage: `url(${bGroundImg})` }}
-      />
-      <div className="absolute inset-0 z-0 bg-gradient-to-b from-stone-950/90 via-stone-900/88 to-stone-950" />
+    <>
+      <PageHead
+        title="Gallery"
+        art={
+          <Dish
+            src={sauce}
+            className="absolute -bottom-8 right-4 z-20 w-28 md:-bottom-20 md:right-[8%] md:w-72"
+          />
+        }
+      >
+        The room, the plates, and the tables that make every dinner feel like home.
+      </PageHead>
 
-      <div className="relative z-10 mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
-        <header className="mb-10 text-center md:mb-12">
-          <p className="font-sans mb-3 text-xs font-semibold uppercase tracking-[0.25em] text-amber-300/90">
-            FoodsByRuthy
-          </p>
-          <h1 className="font-display text-4xl font-semibold text-white sm:text-5xl md:text-6xl">Gallery</h1>
-          <div className="mx-auto mt-5 h-px w-24 bg-gradient-to-r from-transparent via-amber-400 to-transparent" />
-          <p className="font-sans mx-auto mt-6 max-w-2xl text-base leading-relaxed text-stone-300 md:text-lg">
-            The room, the plates, and the people who make every dinner feel like home.
-          </p>
-        </header>
-
-        <div className="mb-10 flex flex-wrap items-center justify-center gap-2 sm:gap-3">
-          {FILTERS.map((f) => {
-            const active = filter === f.id;
-            return (
-              <button
-                key={f.id}
-                type="button"
-                onClick={() => setFilter(f.id)}
-                className={`font-sans rounded-full px-4 py-2 text-sm font-medium transition sm:px-5 ${
-                  active
-                    ? "bg-amber-500 text-stone-950 shadow-md shadow-amber-900/40"
-                    : "bg-white/10 text-stone-200 hover:bg-white/20"
-                }`}
-              >
-                {f.label}
-              </button>
-            );
-          })}
-        </div>
-
-        <div className="columns-1 gap-5 sm:columns-2 lg:columns-3 lg:gap-6 [&>figure]:mb-5 lg:[&>figure]:mb-6">
-          {visible.map((photo, i) => (
-            <Motion.figure
-              key={photo.id}
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, margin: "-60px" }}
-              transition={{ duration: 0.45, delay: Math.min(i * 0.06, 0.36) }}
-              className={`group relative break-inside-avoid overflow-hidden rounded-2xl border border-white/10 bg-stone-800/40 shadow-xl ring-1 ring-white/5 ${photo.aspect}`}
-            >
-              <img
-                src={photo.src}
-                alt={photo.alt}
-                className="h-full w-full object-cover transition duration-700 ease-out group-hover:scale-[1.04]"
-                loading={photo.external ? "lazy" : "eager"}
-                decoding="async"
-              />
-              <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/85 via-black/20 to-transparent opacity-90 transition group-hover:opacity-100" />
-              <figcaption className="absolute inset-x-0 bottom-0 p-4 md:p-5">
-                <span className="font-sans mb-1 inline-block rounded-full bg-white/15 px-2.5 py-0.5 text-[0.65rem] font-semibold uppercase tracking-wider text-amber-200/95">
-                  {photo.tag === "space" && "The room"}
-                  {photo.tag === "food" && "Food & drink"}
-                  {photo.tag === "moments" && "Moments"}
-                </span>
-                <p className="font-display mt-2 text-lg font-semibold text-white md:text-xl">{photo.caption}</p>
-              </figcaption>
-            </Motion.figure>
+      <div className="wrap pb-20 pt-12 md:pb-28 md:pt-14">
+        <div role="group" aria-label="Filter photos" className="-ml-1 mb-8 flex flex-wrap gap-1 md:max-w-[60%]">
+          {FILTERS.map(({ id, label }) => (
+            <button key={id} type="button" aria-pressed={filter === id} onClick={() => setFilter(id)} className="pill">
+              {label}
+            </button>
           ))}
         </div>
 
-        {visible.length === 0 && (
-          <p className="font-sans text-center text-stone-400">Nothing in this category yet—try &quot;All.&quot;</p>
-        )}
-
-        <aside className="font-sans mt-16 grid gap-4 rounded-2xl border border-amber-400/20 bg-gradient-to-br from-amber-950/40 to-stone-900/60 p-6 shadow-xl backdrop-blur-sm sm:grid-cols-2 sm:p-8 lg:grid-cols-3">
-          <div className="flex gap-3 text-stone-200">
-            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-amber-500/20 text-amber-300">
-              <Camera className="h-5 w-5" aria-hidden />
-            </div>
-            <div>
-              <p className="text-sm font-semibold text-white">Private events</p>
-              <p className="mt-1 text-sm text-stone-400">Host celebrations in our dining room—ask about the guest list.</p>
-            </div>
-          </div>
-          <div className="flex gap-3 text-stone-200">
-            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-amber-500/20 text-amber-300">
-              <UtensilsCrossed className="h-5 w-5" aria-hidden />
-            </div>
-            <div>
-              <p className="text-sm font-semibold text-white">Chef&apos;s table</p>
-              <p className="mt-1 text-sm text-stone-400">Limited seats on Friday nights. Mention it when you book.</p>
-            </div>
-          </div>
-          <div className="flex gap-3 text-stone-200 sm:col-span-2 lg:col-span-1">
-            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-amber-500/20 text-amber-300">
-              <Sparkles className="h-5 w-5" aria-hidden />
-            </div>
-            <div>
-              <p className="text-sm font-semibold text-white">Share your night</p>
-              <p className="mt-1 text-sm text-stone-400">Tag us when you visit—we love seeing your photos.</p>
-            </div>
-          </div>
-        </aside>
-
-        <div className="mt-10 flex flex-col items-stretch justify-center gap-3 sm:flex-row sm:items-center sm:gap-4">
-          <NavLink
-            to="/reservations"
-            className="font-sans inline-flex items-center justify-center rounded-full bg-amber-500 px-8 py-3.5 text-sm font-semibold text-stone-950 shadow-lg transition hover:bg-amber-400"
-          >
-            Plan your visit
-          </NavLink>
-          <NavLink
-            to="/contact"
-            className="font-sans inline-flex items-center justify-center rounded-full border border-white/25 bg-white/5 px-8 py-3.5 text-sm font-semibold text-white transition hover:bg-white/15"
-          >
-            Ask a question
-          </NavLink>
+        <div className="gap-5 sm:columns-2 lg:columns-3">
+          {photos.map((photo, i) => (
+            <button
+              key={photo.id}
+              type="button"
+              onClick={() => setIndex(i)}
+              className="group mb-7 block w-full break-inside-avoid text-left"
+            >
+              <span className="block overflow-hidden rounded-xl bg-corn-soft">
+                <img
+                  src={photo.src}
+                  alt={photo.alt}
+                  width={photo.size[0]}
+                  height={photo.size[1]}
+                  loading={i > 2 ? "lazy" : "eager"}
+                  onError={() => setFailed((f) => [...f, photo.id])}
+                  className="h-auto max-h-[40rem] w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
+                />
+              </span>
+              <span className="mt-2.5 block font-bold">{photo.caption}</span>
+            </button>
+          ))}
         </div>
+        {photos.length === 0 && <p>No photos here yet. Try “All”.</p>}
       </div>
-    </div>
+
+      <section className="bg-aubergine py-16 text-white md:py-24">
+        <div className="wrap">
+          <div className="grid gap-10 md:grid-cols-3">
+            {[
+              ["Private events", "Host celebrations in our dining room. Ask us about the guest list."],
+              ["Chef’s table", "Limited seats on Friday nights. Mention it when you book."],
+              ["Share your night", "Tag us when you visit. We love seeing your photos."],
+            ].map(([title, text]) => (
+              <div key={title}>
+                <h2 className="title-md text-corn">{title}</h2>
+                <p className="mt-3 max-w-xs text-white/85">{text}</p>
+              </div>
+            ))}
+          </div>
+          <div className="mt-12 flex flex-wrap gap-3">
+            <Link to="/reservations" className="btn btn-corn">
+              Plan your visit
+            </Link>
+            <Link to="/contact" className="btn btn-line">
+              Ask a question
+            </Link>
+          </div>
+        </div>
+      </section>
+
+      {index !== null && <Lightbox photos={photos} index={index} setIndex={setIndex} />}
+    </>
   );
 };
 
